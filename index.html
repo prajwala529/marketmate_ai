@@ -1,0 +1,3503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MarketMate AI — Your small-business marketing manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       Design Tokens — MarketMate AI
+       ========================================================================== */
+    :root {
+      /* Core Palette (Light Theme) */
+      --bg-canvas: #F2F0FB;
+      --bg-surface: #FFFFFF;
+      --bg-surface-soft: #EAE6FA;
+      --bg-surface-glass: rgba(255, 255, 255, 0.86);
+      --ink-primary: #1A1544;
+      --ink-secondary: #484172;
+      --ink-muted: #615A8A;
+      --border-hairline: rgba(26, 21, 68, 0.11);
+      --border-strong: rgba(26, 21, 68, 0.22);
+
+      /* Section Accents */
+      --accent-orchid: #7C4DFF;
+      --accent-orchid-ink: #5E2EE6;
+      --accent-orchid-soft: rgba(124, 77, 255, 0.12);
+
+      --accent-sky: #3A86FF;
+      --accent-sky-ink: #175CD3;
+      --accent-sky-soft: rgba(58, 134, 255, 0.13);
+
+      --accent-sun: #FFB020;
+      --accent-sun-ink: #8A5300;
+      --accent-sun-soft: rgba(255, 176, 32, 0.18);
+
+      --accent-pink: #FF4D8D;
+      --accent-pink-ink: #B41955;
+      --accent-pink-soft: rgba(255, 77, 141, 0.13);
+
+      --accent-teal: #0FB5A3;
+      --accent-teal-ink: #077A6E;
+      --accent-teal-soft: rgba(15, 181, 163, 0.14);
+
+      /* Active View Accent (updated dynamically per view) */
+      --view-accent: var(--accent-orchid);
+      --view-accent-ink: var(--accent-orchid-ink);
+      --view-accent-soft: var(--accent-orchid-soft);
+
+      /* Typography */
+      --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+      /* Radii & Spacing Rhythm */
+      --radius-hero: 28px;
+      --radius-card: 22px;
+      --radius-tile: 18px;
+      --radius-pill: 999px;
+      --radius-input: 14px;
+
+      --nav-rail-width: 224px;
+      --bottom-nav-height: 72px;
+
+      /* Motion */
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Focus Ring */
+      --focus-ring: 0 0 0 3px var(--bg-canvas), 0 0 0 5px var(--view-accent);
+    }
+
+    /* Dark Theme (prefers-color-scheme) */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-canvas: #110E24;
+        --bg-surface: #1A1636;
+        --bg-surface-soft: #231E47;
+        --bg-surface-glass: rgba(26, 22, 54, 0.88);
+        --ink-primary: #F4F2FC;
+        --ink-secondary: #C8C2E8;
+        --ink-muted: #A49CC9;
+        --border-hairline: rgba(244, 242, 252, 0.12);
+        --border-strong: rgba(244, 242, 252, 0.24);
+
+        --accent-orchid: #9D7BFF;
+        --accent-orchid-ink: #C5B2FF;
+        --accent-orchid-soft: rgba(157, 123, 255, 0.18);
+
+        --accent-sky: #5FA0FF;
+        --accent-sky-ink: #99C4FF;
+        --accent-sky-soft: rgba(95, 160, 255, 0.18);
+
+        --accent-sun: #FFC247;
+        --accent-sun-ink: #FFE099;
+        --accent-sun-soft: rgba(255, 194, 71, 0.16);
+
+        --accent-pink: #FF70A4;
+        --accent-pink-ink: #FFB3CE;
+        --accent-pink-soft: rgba(255, 112, 164, 0.18);
+
+        --accent-teal: #24D1BE;
+        --accent-teal-ink: #7EECE0;
+        --accent-teal-soft: rgba(36, 209, 190, 0.17);
+      }
+    }
+
+    /* ==========================================================================
+       Base & Reset
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.55;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle ambient tint per active section without noisy gradients */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 280px;
+      background: radial-gradient(60% 100% at 80% 0%, var(--view-accent-soft), transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.35s var(--ease-out-expo);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       App Shell Layout (Mobile-First -> Floating Left Rail >= 900px)
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 28px);
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: var(--bg-surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-role {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .business-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      max-width: 195px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .business-chip:hover {
+      border-color: var(--border-strong);
+    }
+
+    .business-chip:active {
+      transform: scale(0.97);
+    }
+
+    .business-chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      flex-shrink: 0;
+    }
+
+    .business-chip-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pitch-header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .pitch-header-btn[aria-current="page"] {
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      border-color: var(--ink-primary);
+    }
+
+    .pitch-header-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Floating Bottom Navigation (Mobile < 900px) */
+    .bottom-nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 40;
+      background: var(--bg-surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 52px;
+      min-width: 44px;
+      padding: 6px 4px;
+      border-radius: 18px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-item:hover {
+      color: var(--ink-primary);
+      background: var(--bg-surface-soft);
+    }
+
+    .nav-item:active {
+      transform: scale(0.96);
+    }
+
+    .nav-item[aria-current="page"] {
+      background: var(--view-accent-soft);
+      color: var(--view-accent-ink);
+    }
+
+    /* Floating Left Rail (Desktop >= 900px) */
+    .side-rail {
+      display: none;
+    }
+
+    .main-stage {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 24px;
+      flex: 1;
+    }
+
+    @media (min-width: 900px) {
+      .app-shell {
+        padding-bottom: 36px;
+        padding-left: calc(var(--nav-rail-width) + 32px);
+      }
+
+      .top-header {
+        padding: 16px 32px;
+        background: transparent;
+        backdrop-filter: none;
+        border-bottom: none;
+      }
+
+      .top-header .brand-lockup {
+        display: none;
+      }
+
+      .top-header .header-actions {
+        margin-left: auto;
+      }
+
+      .pitch-header-btn {
+        display: none;
+      }
+
+      .bottom-nav {
+        display: none;
+      }
+
+      .side-rail {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        bottom: 20px;
+        width: var(--nav-rail-width);
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 18px 14px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-hero);
+      }
+
+      .rail-nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 24px;
+      }
+
+      .rail-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 46px;
+        padding: 10px 14px;
+        border-radius: 15px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        text-align: left;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      }
+
+      .rail-item svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
+      .rail-item:hover {
+        background: var(--bg-surface-soft);
+        color: var(--ink-primary);
+      }
+
+      .rail-item:active {
+        transform: scale(0.98);
+      }
+
+      .rail-item[aria-current="page"] {
+        background: var(--view-accent-soft);
+        color: var(--view-accent-ink);
+      }
+
+      .rail-divider {
+        height: 1px;
+        background: var(--border-hairline);
+        margin: 10px 6px;
+      }
+
+      .rail-footer {
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: var(--bg-surface-soft);
+        font-size: 0.8rem;
+        color: var(--ink-secondary);
+        line-height: 1.4;
+      }
+
+      .rail-footer strong {
+        display: block;
+        color: var(--ink-primary);
+        margin-bottom: 2px;
+      }
+
+      .main-stage {
+        padding: 6px 32px 32px;
+      }
+    }
+
+    /* ==========================================================================
+       View Transitions & Typography Hierarchy
+       ========================================================================== */
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.is-active {
+      display: block;
+      animation: viewEnter 0.34s var(--ease-out-expo) both;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .page-title {
+      font-size: clamp(1.85rem, 4vw, 2.65rem);
+      font-weight: 800;
+    }
+
+    .page-lead {
+      font-size: 1rem;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--view-accent-ink);
+      margin-bottom: 6px;
+    }
+
+    .section-kicker-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--view-accent);
+    }
+
+    /* ==========================================================================
+       Buttons & Interactive Controls (44px min tap target)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.94rem;
+      transition: transform 0.14s ease, background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .btn-accent {
+      background: var(--view-accent);
+      color: #FFFFFF;
+    }
+
+    /* Ensure AA contrast on light-bg solid buttons */
+    .btn-accent.is-orchid { background: #6938F5; color: #FFFFFF; }
+    .btn-accent.is-teal { background: #087F72; color: #FFFFFF; }
+    .btn-accent.is-sky { background: #1B64DA; color: #FFFFFF; }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-accent.is-orchid { background: #7C4DFF; color: #FFFFFF; }
+      .btn-accent.is-teal { background: #0FB5A3; color: #0B1B1A; }
+      .btn-accent.is-sky { background: #3A86FF; color: #FFFFFF; }
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-surface-soft);
+    }
+
+    /* Thinking Shimmer */
+    .shimmer-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(
+        90deg,
+        var(--bg-surface-soft) 0%,
+        var(--view-accent-soft) 50%,
+        var(--bg-surface-soft) 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmerSlide 1.2s linear infinite;
+      color: var(--view-accent-ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .shimmer-box.is-visible {
+      display: inline-flex;
+    }
+
+    @keyframes shimmerSlide {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* ==========================================================================
+       Screen A: Today (Home)
+       ========================================================================== */
+    .today-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 760px) {
+      .today-grid {
+        grid-template-columns: 320px 1fr;
+        align-items: stretch;
+      }
+    }
+
+    .health-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-hero);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      width: 176px;
+      height: 176px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--bg-surface-soft);
+      stroke-width: 14;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent-orchid);
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 0.9s var(--ease-out-expo), stroke 0.4s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-score {
+      font-family: var(--font-display);
+      font-size: 2.85rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .ring-unit {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .health-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-orchid-soft);
+      color: var(--accent-orchid-ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .health-caption {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .action-hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      border-radius: var(--radius-hero);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .action-hero-card::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 28px solid rgba(124, 77, 255, 0.25);
+      right: -70px;
+      top: -70px;
+      pointer-events: none;
+    }
+
+    .action-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .action-hero-card {
+        background: #231C4B;
+        color: #F4F2FC;
+        border: 1px solid var(--border-strong);
+      }
+      .action-hero-badge {
+        background: rgba(157, 123, 255, 0.22);
+      }
+    }
+
+    .action-hero-title {
+      color: inherit;
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      font-weight: 700;
+      max-width: 22ch;
+    }
+
+    .action-hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 0.92rem;
+      opacity: 0.88;
+    }
+
+    .action-hero-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-hero-light {
+      background: #FFFFFF;
+      color: #1A1544;
+      min-height: 46px;
+      padding: 11px 22px;
+    }
+
+    .btn-hero-light:hover {
+      background: #EAE6FA;
+    }
+
+    /* Growth Loop Strip */
+    .loop-card {
+      margin-top: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 20px 22px;
+    }
+
+    .loop-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .loop-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .loop-hint {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .loop-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .loop-strip {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .loop-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-height: 78px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg-surface-soft);
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .loop-stage:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .loop-stage.is-lit {
+      background: var(--accent-orchid-soft);
+      border-color: var(--accent-orchid);
+    }
+
+    .loop-stage[data-stage="campaign"].is-lit {
+      background: var(--accent-pink-soft);
+      border-color: var(--accent-pink);
+    }
+
+    .loop-stage[data-stage="results"].is-lit,
+    .loop-stage[data-stage="improve"].is-lit {
+      background: var(--accent-teal-soft);
+      border-color: var(--accent-teal);
+    }
+
+    .loop-stage-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .loop-stage.is-lit .loop-stage-top {
+      color: var(--ink-primary);
+    }
+
+    .loop-stage-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .loop-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      font-size: 0.7rem;
+    }
+
+    .loop-stage.is-lit .loop-check {
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+    }
+
+    .quick-stats-row {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .mini-stat {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-tile);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-stat-label {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .mini-stat-value {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       Screen B: Business (Profile & Products)
+       ========================================================================== */
+    .business-layout {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 860px) {
+      .business-layout {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 22px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: var(--ink-primary);
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .textarea-input {
+      min-height: 108px;
+      resize: vertical;
+    }
+
+    .text-input:focus, .textarea-input:focus {
+      outline: none;
+      border-color: var(--view-accent);
+      background: var(--bg-surface);
+    }
+
+    .profile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .profile-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-orchid-soft);
+      color: var(--accent-orchid-ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: tagPop 0.35s var(--ease-spring) forwards;
+    }
+
+    .profile-tag-key {
+      opacity: 0.72;
+      font-weight: 500;
+    }
+
+    @keyframes tagPop {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .product-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .product-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .product-name {
+      font-weight: 600;
+    }
+
+    .product-price {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--accent-orchid-ink);
+      white-space: nowrap;
+    }
+
+    .add-product-form {
+      display: grid;
+      grid-template-columns: 1fr 112px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .add-product-form .form-submit-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .inline-error {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent-pink-ink);
+      min-height: 20px;
+    }
+
+    /* ==========================================================================
+       Screen C: Customers (Star Feature — Asymmetric Bento Grid)
+       ========================================================================== */
+    .bento-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 720px) {
+      .bento-grid {
+        grid-template-columns: repeat(12, 1fr);
+        grid-auto-rows: minmax(195px, auto);
+      }
+
+      /* Weighted sizes matching customer share: 38%, 27%, 21%, 14% */
+      .bento-tile[data-rank="0"] {
+        grid-column: span 7;
+        grid-row: span 2;
+        border-radius: 30px;
+      }
+      .bento-tile[data-rank="1"] {
+        grid-column: span 5;
+        border-radius: 24px;
+      }
+      .bento-tile[data-rank="2"] {
+        grid-column: span 5;
+        border-radius: 22px;
+      }
+      .bento-tile[data-rank="3"] {
+        grid-column: span 12;
+        border-radius: 20px;
+      }
+    }
+
+    @media (min-width: 1020px) {
+      .bento-tile[data-rank="0"] {
+        grid-column: span 6;
+        grid-row: span 2;
+      }
+      .bento-tile[data-rank="1"] {
+        grid-column: span 6;
+      }
+      .bento-tile[data-rank="2"] {
+        grid-column: span 3;
+      }
+      .bento-tile[data-rank="3"] {
+        grid-column: span 3;
+      }
+    }
+
+    .bento-tile {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px;
+      border-radius: 22px;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-hairline);
+      transition: transform 0.24s var(--ease-out-expo), border-color 0.24s ease;
+    }
+
+    .bento-tile:hover {
+      transform: translateY(-4px);
+    }
+
+    .bento-tile:active {
+      transform: scale(0.985);
+    }
+
+    /* Distinct palette per segment: Sky, Sun, Pink, Orchid */
+    .bento-tile[data-tone="sky"] {
+      background: linear-gradient(155deg, var(--bg-surface) 35%, var(--accent-sky-soft) 100%);
+      border-color: rgba(58, 134, 255, 0.34);
+    }
+    .bento-tile[data-tone="sky"] .bento-share { color: var(--accent-sky-ink); }
+
+    .bento-tile[data-tone="sun"] {
+      background: linear-gradient(155deg, var(--bg-surface) 35%, var(--accent-sun-soft) 100%);
+      border-color: rgba(255, 176, 32, 0.42);
+    }
+    .bento-tile[data-tone="sun"] .bento-share { color: var(--accent-sun-ink); }
+
+    .bento-tile[data-tone="pink"] {
+      background: linear-gradient(155deg, var(--bg-surface) 35%, var(--accent-pink-soft) 100%);
+      border-color: rgba(255, 77, 141, 0.36);
+    }
+    .bento-tile[data-tone="pink"] .bento-share { color: var(--accent-pink-ink); }
+
+    .bento-tile[data-tone="orchid"] {
+      background: linear-gradient(155deg, var(--bg-surface) 35%, var(--accent-orchid-soft) 100%);
+      border-color: rgba(124, 77, 255, 0.34);
+    }
+    .bento-tile[data-tone="orchid"] .bento-share { color: var(--accent-orchid-ink); }
+
+    .bento-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .bento-share {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .bento-time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .bento-name {
+      font-size: clamp(1.25rem, 2.3vw, 1.6rem);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .bento-offer {
+      font-size: 0.96rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .bento-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       Screen D: Campaign (Planner)
+       ========================================================================== */
+    .campaign-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .selector-pill {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .selector-pill:active {
+      transform: scale(0.96);
+    }
+
+    .selector-pill[aria-pressed="true"] {
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      border-color: var(--ink-primary);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      gap: 4px;
+    }
+
+    .lang-btn {
+      min-height: 38px;
+      min-width: 44px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--accent-pink);
+      color: #FFFFFF;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .lang-btn[aria-pressed="true"] {
+        color: #1A1544;
+      }
+    }
+
+    .campaign-grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 880px) {
+      .campaign-grid {
+        grid-template-columns: 0.92fr 1.08fr;
+        align-items: start;
+      }
+    }
+
+    /* Bold Gradient Poster with Decorative Ring */
+    .poster-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 390px;
+      border-radius: var(--radius-hero);
+      padding: 28px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(140deg, #1A1544 0%, #3A86FF 55%, #FF4D8D 100%);
+    }
+
+    .poster-card[data-tone="sun"] {
+      background: linear-gradient(140deg, #1A1544 0%, #9E5200 45%, #FFB020 100%);
+    }
+
+    .poster-card[data-tone="pink"] {
+      background: linear-gradient(140deg, #271347 0%, #7C4DFF 45%, #FF4D8D 100%);
+    }
+
+    .poster-card[data-tone="orchid"] {
+      background: linear-gradient(140deg, #1A1544 0%, #5E2EE6 58%, #3A86FF 100%);
+    }
+
+    .poster-ring {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      border: 34px solid rgba(255, 255, 255, 0.16);
+      right: -76px;
+      bottom: -82px;
+      pointer-events: none;
+    }
+
+    .poster-ring-inner {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 14px solid rgba(255, 255, 255, 0.12);
+      top: 24px;
+      right: 26px;
+      pointer-events: none;
+    }
+
+    .poster-brand-pill {
+      position: relative;
+      z-index: 1;
+      align-self: flex-start;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 0.84rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+    }
+
+    .poster-headline {
+      position: relative;
+      z-index: 1;
+      color: #FFFFFF;
+      font-size: clamp(2rem, 4.4vw, 2.85rem);
+      font-weight: 800;
+      line-height: 1.05;
+      margin: 22px 0 12px;
+      max-width: 13ch;
+    }
+
+    .poster-subline {
+      position: relative;
+      z-index: 1;
+      font-size: 1.05rem;
+      font-weight: 500;
+      opacity: 0.94;
+      max-width: 28ch;
+    }
+
+    .poster-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .kit-details {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kit-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-tile);
+      padding: 18px 20px;
+    }
+
+    .kit-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .kit-block-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .caption-text {
+      font-size: 1rem;
+      line-height: 1.62;
+      color: var(--ink-primary);
+      min-height: 76px;
+      white-space: pre-line;
+    }
+
+    .typing-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background: var(--accent-pink);
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blinkCaret 0.8s steps(1) infinite;
+    }
+
+    @keyframes blinkCaret {
+      50% { opacity: 0; }
+    }
+
+    .kit-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .kit-meta-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .kit-meta-value {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink-primary);
+    }
+
+    .kit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       Screen E: Results (Analytics & Improvement)
+       ========================================================================== */
+    .results-grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 940px) {
+      .results-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-hero);
+      padding: 22px;
+    }
+
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chart-toggle {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-soft);
+      gap: 4px;
+    }
+
+    .chart-toggle-btn {
+      min-height: 38px;
+      min-width: 44px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .chart-toggle-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--accent-teal-ink);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-chart {
+      width: 100%;
+      min-width: 440px;
+      height: auto;
+      display: block;
+    }
+
+    .tips-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tips-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tip-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-tile);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: opacity 0.35s ease, transform 0.2s ease, border-color 0.25s ease;
+    }
+
+    .tip-card.is-applied {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .tip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tip-group-badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal-ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .tip-impact {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-orchid-ink);
+    }
+
+    .tip-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .tip-detail {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    /* ==========================================================================
+       Screen F: Pitch (Business Requirements)
+       ========================================================================== */
+    .pitch-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 740px) {
+      .pitch-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .pitch-card-wide {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .pitch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pitch-num {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--accent-orchid-ink);
+    }
+
+    .pitch-card h3 {
+      font-size: 1.3rem;
+    }
+
+    .pitch-price-highlight {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+      letter-spacing: -0.03em;
+    }
+
+    .pitch-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .compare-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compare-table th {
+      background: var(--bg-surface-soft);
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .compare-table td.is-marketmate,
+    .compare-table th.is-marketmate {
+      background: var(--accent-orchid-soft);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       Toast Notification Region
+       ========================================================================== */
+    .toast-region {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 24px);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: min(380px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+
+    @media (min-width: 900px) {
+      .toast-region {
+        bottom: 24px;
+        right: 24px;
+      }
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      animation: toastSlideIn 0.28s var(--ease-out-expo) both;
+    }
+
+    @keyframes toastSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       Reduced Motion Accessibility
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .ring-progress {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9" />
+            <path d="M12 7v5l3 3" />
+            <circle cx="18.5" cy="5.5" r="2.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">MarketMate AI</span>
+          <span class="brand-role">Your marketing manager</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="business-chip" id="headerBusinessChip" data-nav="business" aria-label="Edit business profile">
+          <span class="business-chip-dot" aria-hidden="true"></span>
+          <span class="business-chip-label" id="headerBusinessLabel">Sweet Crumb Bakery · Pune</span>
+        </button>
+        <button type="button" class="pitch-header-btn" data-nav="pitch" aria-current="false">
+          Pitch
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Floating Left Side Rail (>= 900px) -->
+    <aside class="side-rail" aria-label="Primary navigation">
+      <div>
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a9 9 0 1 0 9 9" />
+              <path d="M12 7v5l3 3" />
+              <circle cx="18.5" cy="5.5" r="2.5" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">MarketMate AI</span>
+            <span class="brand-role">Marketing manager</span>
+          </div>
+        </div>
+
+        <nav class="rail-nav-list" aria-label="Main sections">
+          <button type="button" class="rail-item" data-nav="today" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Today</span>
+          </button>
+          <button type="button" class="rail-item" data-nav="business" aria-current="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+            <span>Business</span>
+          </button>
+          <button type="button" class="rail-item" data-nav="customers" aria-current="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Customers</span>
+          </button>
+          <button type="button" class="rail-item" data-nav="campaign" aria-current="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-6-6 18-3-7-9-5z"/></svg>
+            <span>Campaign</span>
+          </button>
+          <button type="button" class="rail-item" data-nav="results" aria-current="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+            <span>Results</span>
+          </button>
+          <div class="rail-divider" role="separator"></div>
+          <button type="button" class="rail-item" data-nav="pitch" aria-current="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
+            <span>Pitch</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="rail-footer">
+        <strong>One continuous loop</strong>
+        Customers → Offer → Campaign → Results → Improve
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="main-stage" id="mainStage">
+      <!-- ==================== VIEW A: TODAY ==================== -->
+      <section class="view-panel is-active" id="view-today" aria-labelledby="today-heading">
+        <div class="page-head">
+          <div>
+            <div class="section-kicker"><span class="section-kicker-dot"></span>Daily marketing brief</div>
+            <h1 class="page-title" id="today-heading">Today at Sweet Crumb</h1>
+            <p class="page-lead">One clear move for your neighbourhood crowd, tied to real results.</p>
+          </div>
+        </div>
+
+        <div class="today-grid">
+          <!-- Health Score Ring Card -->
+          <article class="health-card" aria-label="Marketing Health Score">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 160 160" aria-hidden="true">
+                <circle class="ring-track" cx="80" cy="80" r="70"></circle>
+                <circle class="ring-progress" id="healthRingCircle" cx="80" cy="80" r="70"></circle>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-score" id="healthScoreValue">62</span>
+                <span class="ring-unit">of 100</span>
+              </div>
+            </div>
+            <span class="health-status-pill" id="healthStatusPill">Steady momentum</span>
+            <p class="health-caption" id="healthCaption">Apply improvement tips in Results to lift your score.</p>
+          </article>
+
+          <!-- Today's Action Card -->
+          <article class="action-hero-card">
+            <div>
+              <span class="action-hero-badge">Today's action · Students (38%)</span>
+              <h2 class="action-hero-title" style="margin-top: 14px;" id="todayActionTitle">
+                Post a Study Break Combo for students between 5 and 8 pm
+              </h2>
+              <div class="action-hero-meta" style="margin-top: 12px;">
+                <span>Offer: Coffee + puff at ₹99</span>
+                <span>•</span>
+                <span>Goal: Evening walk-ins</span>
+              </div>
+            </div>
+            <div class="action-hero-footer">
+              <button type="button" class="btn btn-hero-light" id="todayPlanBtn">
+                Plan this campaign
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+              </button>
+              <span style="font-size: 0.86rem; opacity: 0.86;">Ready in 1 click</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Growth Loop Strip -->
+        <section class="loop-card" aria-label="Growth loop progress">
+          <div class="loop-header">
+            <h2 class="loop-title">Growth loop</h2>
+            <span class="loop-hint" id="loopProgressText">2 of 5 stages active today</span>
+          </div>
+          <div class="loop-strip" id="growthLoopStrip">
+            <button type="button" class="loop-stage is-lit" data-stage="customers" data-nav="customers">
+              <span class="loop-stage-top"><span>Stage 1</span><span class="loop-check" aria-hidden="true">✓</span></span>
+              <span class="loop-stage-name">Customers</span>
+            </button>
+            <button type="button" class="loop-stage is-lit" data-stage="offer" data-nav="business">
+              <span class="loop-stage-top"><span>Stage 2</span><span class="loop-check" aria-hidden="true">✓</span></span>
+              <span class="loop-stage-name">Offer</span>
+            </button>
+            <button type="button" class="loop-stage" data-stage="campaign" data-nav="campaign">
+              <span class="loop-stage-top"><span>Stage 3</span><span class="loop-check" aria-hidden="true">•</span></span>
+              <span class="loop-stage-name">Campaign</span>
+            </button>
+            <button type="button" class="loop-stage" data-stage="results" data-nav="results">
+              <span class="loop-stage-top"><span>Stage 4</span><span class="loop-check" aria-hidden="true">•</span></span>
+              <span class="loop-stage-name">Results</span>
+            </button>
+            <button type="button" class="loop-stage" data-stage="improve" data-nav="results">
+              <span class="loop-stage-top"><span>Stage 5</span><span class="loop-check" aria-hidden="true">•</span></span>
+              <span class="loop-stage-name">Improve</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="quick-stats-row">
+          <div class="mini-stat">
+            <span class="mini-stat-label">Top customer group</span>
+            <span class="mini-stat-value" id="todayTopGroup">Students · 38%</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Campaigns launched</span>
+            <span class="mini-stat-value" id="todayLaunchedCount">0 this week</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Best conversion window</span>
+            <span class="mini-stat-value">5:00 – 8:00 pm</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW B: BUSINESS ==================== -->
+      <section class="view-panel" id="view-business" aria-labelledby="business-heading">
+        <div class="page-head">
+          <div>
+            <div class="section-kicker"><span class="section-kicker-dot"></span>Storefront & menu</div>
+            <h1 class="page-title" id="business-heading">Your business profile</h1>
+            <p class="page-lead">Describe your shop in plain words. MarketMate shapes every offer and campaign around it.</p>
+          </div>
+        </div>
+
+        <div class="business-layout">
+          <!-- Sentence Input + AI Extraction -->
+          <article class="surface-card">
+            <label class="field-label" for="businessSentence">Tell MarketMate what you run</label>
+            <textarea class="textarea-input" id="businessSentence" rows="3">I run a small bakery in Pune. We sell cakes, cookies and fresh bread.</textarea>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px;">
+              <button type="button" class="btn btn-accent is-orchid" id="understandBusinessBtn">
+                Understand my business
+              </button>
+            </div>
+
+            <div class="shimmer-box" id="businessShimmer" role="status" aria-live="polite">
+              Reading your business details…
+            </div>
+
+            <div class="profile-tags" id="businessTagsContainer" aria-live="polite">
+              <!-- Sequential tags rendered via JS -->
+            </div>
+          </article>
+
+          <!-- Product List & Add Form -->
+          <article class="surface-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <h2 style="font-size: 1.3rem;">Products & offers</h2>
+              <span style="font-size: 0.85rem; color: var(--ink-muted);" id="productCountLabel">4 items</span>
+            </div>
+
+            <ul class="product-list" id="productList"></ul>
+
+            <form class="add-product-form" id="addProductForm" novalidate>
+              <div>
+                <label class="field-label" for="newProductName">Product or service</label>
+                <input class="text-input" id="newProductName" type="text" placeholder="e.g. Walnut brownie box">
+              </div>
+              <div>
+                <label class="field-label" for="newProductPrice">Price (₹)</label>
+                <input class="text-input" id="newProductPrice" type="number" min="1" step="1" placeholder="180">
+              </div>
+              <div class="form-submit-row">
+                <span class="inline-error" id="productFormError" role="alert"></span>
+                <button type="submit" class="btn btn-primary">Add product</button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW C: CUSTOMERS ==================== -->
+      <section class="view-panel" id="view-customers" aria-labelledby="customers-heading">
+        <div class="page-head">
+          <div>
+            <div class="section-kicker"><span class="section-kicker-dot"></span>Customer segmentation</div>
+            <h1 class="page-title" id="customers-heading">Who buys from you</h1>
+            <p class="page-lead">Tap any customer group to open a tailored campaign with their offer and timing.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="refreshSegmentsBtn">Refresh segments</button>
+        </div>
+
+        <div class="shimmer-box" id="segmentsShimmer" role="status" aria-live="polite" style="margin-bottom: 16px;">
+          Matching your products to local customer groups…
+        </div>
+
+        <div class="bento-grid" id="customersBentoGrid">
+          <!-- 4 Bento Tiles injected by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== VIEW D: CAMPAIGN ==================== -->
+      <section class="view-panel" id="view-campaign" aria-labelledby="campaign-heading">
+        <div class="page-head">
+          <div>
+            <div class="section-kicker"><span class="section-kicker-dot"></span>Campaign planner</div>
+            <h1 class="page-title" id="campaign-heading">Ready-to-launch campaign</h1>
+            <p class="page-lead">Pick a customer group, choose the language, and launch with one tap.</p>
+          </div>
+        </div>
+
+        <div class="campaign-controls">
+          <div class="pill-row" id="campaignGroupPills" role="group" aria-label="Customer group"></div>
+
+          <div class="lang-toggle" role="group" aria-label="Campaign language">
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिन्दी</button>
+            <button type="button" class="lang-btn" data-lang="mr" aria-pressed="false">मराठी</button>
+          </div>
+        </div>
+
+        <div class="shimmer-box" id="campaignShimmer" role="status" aria-live="polite" style="margin-bottom: 16px;">
+          Preparing poster, offer, and local caption…
+        </div>
+
+        <div class="campaign-grid">
+          <!-- Styled Poster Card -->
+          <article class="poster-card" id="campaignPosterCard" data-tone="sky" aria-label="Campaign poster preview">
+            <div class="poster-ring" aria-hidden="true"></div>
+            <div class="poster-ring-inner" aria-hidden="true"></div>
+
+            <div>
+              <span class="poster-brand-pill" id="posterBrandBadge">Sweet Crumb Bakery · Pune</span>
+              <h2 class="poster-headline" id="posterHeadline">Study Break Combo ₹99</h2>
+              <p class="poster-subline" id="posterSubline">Fresh puff + hot coffee between 5 and 8 pm.</p>
+            </div>
+
+            <div class="poster-footer">
+              <span id="posterGroupLabel">For Students</span>
+              <span id="posterTimeBadge">Best time: 5–8 pm</span>
+            </div>
+          </article>
+
+          <!-- Campaign Kit Details -->
+          <div class="kit-details">
+            <div class="kit-block">
+              <div class="kit-block-head">
+                <span class="kit-block-title" id="captionLabel">Caption (live preview)</span>
+                <button type="button" class="btn btn-ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.82rem;" id="copyCaptionBtn">Copy caption</button>
+              </div>
+              <p class="caption-text" id="campaignCaptionText"></p>
+            </div>
+
+            <div class="kit-meta-grid">
+              <div class="kit-block">
+                <span class="kit-block-title" style="display: block; margin-bottom: 6px;">Schedule & timing</span>
+                <div class="kit-meta-value" id="campaignScheduleText">Today · 5:00 – 8:00 pm</div>
+              </div>
+              <div class="kit-block">
+                <span class="kit-block-title" style="display: block; margin-bottom: 6px;">Featured offer</span>
+                <div class="kit-meta-value" id="campaignOfferText">Coffee + puff at ₹99</div>
+              </div>
+            </div>
+
+            <div class="kit-block">
+              <span class="kit-block-title" style="display: block; margin-bottom: 6px;">Instagram & WhatsApp status note</span>
+              <p style="font-size: 0.94rem; color: var(--ink-secondary);" id="campaignShareNote">
+                Post to Instagram Stories and WhatsApp Status at 4:45 pm with your location sticker so college students nearby see it before heading home.
+              </p>
+            </div>
+
+            <div class="kit-actions">
+              <button type="button" class="btn btn-accent is-sky" id="launchCampaignBtn">Launch campaign</button>
+              <button type="button" class="btn btn-ghost" id="regenerateCampaignBtn">Refresh copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW E: RESULTS ==================== -->
+      <section class="view-panel" id="view-results" aria-labelledby="results-heading">
+        <div class="page-head">
+          <div>
+            <div class="section-kicker"><span class="section-kicker-dot"></span>Results & improvement</div>
+            <h1 class="page-title" id="results-heading">What worked and what to do next</h1>
+            <p class="page-lead">See which customers respond best, then apply AI improvements to raise your Health Score.</p>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <!-- Hand-Built SVG Analytics Card -->
+          <article class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h2 style="font-size: 1.25rem;" id="chartHeading">Reach & clicks by group</h2>
+                <p style="font-size: 0.86rem; color: var(--ink-muted);" id="chartSubheading">Last 14 days across Instagram & WhatsApp</p>
+              </div>
+              <div class="chart-toggle" role="group" aria-label="Chart view">
+                <button type="button" class="chart-toggle-btn" id="chartModeGroupBtn" aria-pressed="true">By group</button>
+                <button type="button" class="chart-toggle-btn" id="chartModeTimeBtn" aria-pressed="false">Time of day</button>
+              </div>
+            </div>
+
+            <div class="chart-legend" id="chartLegend">
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-sky);"></span>Reach</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-teal);"></span>Clicks</span>
+            </div>
+
+            <div class="chart-wrap" id="chartSvgContainer">
+              <!-- Hand-built SVG injected by JS -->
+            </div>
+          </article>
+
+          <!-- Do This Next (3 Improvement Tips) -->
+          <section class="tips-stack" aria-label="AI improvement recommendations">
+            <div class="tips-header">
+              <h2 style="font-size: 1.25rem;">Do this next</h2>
+              <button type="button" class="btn btn-ghost" style="min-height: 38px; padding: 6px 12px; font-size: 0.84rem;" id="refreshTipsBtn">Refresh tips</button>
+            </div>
+
+            <div class="shimmer-box" id="tipsShimmer" role="status" aria-live="polite">
+              Analysing your reach and click patterns…
+            </div>
+
+            <div id="tipsList" class="tips-stack"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW F: PITCH ==================== -->
+      <section class="view-panel" id="view-pitch" aria-labelledby="pitch-heading">
+        <div class="page-head">
+          <div>
+            <div class="section-kicker"><span class="section-kicker-dot"></span>Product vision & model</div>
+            <h1 class="page-title" id="pitch-heading">Why MarketMate AI wins</h1>
+            <p class="page-lead">Built for neighbourhood businesses that need real customers, not another blank design canvas.</p>
+          </div>
+        </div>
+
+        <div class="pitch-grid">
+          <article class="pitch-card">
+            <span class="pitch-num">01 · Target customers</span>
+            <h3>Built for local businesses</h3>
+            <p style="color: var(--ink-secondary);">
+              Independent cafés, bakeries, salons, tutors, and home-based kitchens with zero spare hours and no agency budget.
+            </p>
+            <ul class="pitch-list">
+              <li>Sweet Crumb Bakery, Pune (demo storefront)</li>
+              <li>Works from a single plain-language sentence</li>
+              <li>Designed for phone-first owners between orders</li>
+            </ul>
+          </article>
+
+          <article class="pitch-card">
+            <span class="pitch-num">02 · Revenue model</span>
+            <h3>Simple SaaS pricing</h3>
+            <div class="pitch-price-highlight">Free + ₹299<span style="font-size: 1rem; font-weight: 600; color: var(--ink-muted);"> / month</span></div>
+            <ul class="pitch-list">
+              <li><strong>Free tier:</strong> Business profile, 2 segments, 2 campaigns/month</li>
+              <li><strong>Premium (₹299/mo):</strong> Unlimited campaigns, Hindi/Marathi/regional copy, live analytics & improvement loop</li>
+            </ul>
+          </article>
+
+          <article class="pitch-card">
+            <span class="pitch-num">03 · Measurable benefits</span>
+            <h3>Replaces a ₹20,000/month agency</h3>
+            <p style="color: var(--ink-secondary);">
+              Go from an empty morning to a complete segmented offer, poster, local caption, and schedule in under 2 minutes.
+            </p>
+            <ul class="pitch-list">
+              <li>Every post tied to a customer slice and peak hour</li>
+              <li>Tracks reach, clicks, and recommends what to change next</li>
+            </ul>
+          </article>
+
+          <article class="pitch-card">
+            <span class="pitch-num">05 · Expansion roadmap</span>
+            <h3>Where MarketMate grows</h3>
+            <ul class="pitch-list">
+              <li>Vertical playbooks for salons, coaching tutors, boutiques, and cloud kitchens</li>
+              <li>10+ Indian regional languages with festive calendar triggers</li>
+              <li>One-tap WhatsApp Business broadcast & UPI payment offer links</li>
+            </ul>
+          </article>
+
+          <article class="pitch-card pitch-card-wide">
+            <span class="pitch-num">04 · Competitor comparison</span>
+            <h3>Guided marketing manager vs generic tools</h3>
+            <div class="table-scroll">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th>Capability</th>
+                    <th class="is-marketmate">MarketMate AI</th>
+                    <th>Canva</th>
+                    <th>Hootsuite</th>
+                    <th>Buffer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Guided customer segmentation</td>
+                    <td class="is-marketmate">Built-in, automatic</td>
+                    <td>No</td>
+                    <td>Manual</td>
+                    <td>No</td>
+                  </tr>
+                  <tr>
+                    <td>Offer + timing + poster loop</td>
+                    <td class="is-marketmate">End-to-end campaign</td>
+                    <td>Design templates only</td>
+                    <td>Scheduling focus</td>
+                    <td>Scheduling focus</td>
+                  </tr>
+                  <tr>
+                    <td>Local-first ₹ offers & regional languages</td>
+                    <td class="is-marketmate">English, हिन्दी, मराठी+</td>
+                    <td>Manual translation</td>
+                    <td>Generic global</td>
+                    <td>Generic global</td>
+                  </tr>
+                  <tr>
+                    <td>Plain-language next-step tips</td>
+                    <td class="is-marketmate">One-tap improvements</td>
+                    <td>No</td>
+                    <td>Complex dashboards</td>
+                    <td>Basic metrics</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Floating Bottom Navigation (< 900px) -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button type="button" class="nav-item" data-nav="today" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Today</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="business" aria-current="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+        <span>Business</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="customers" aria-current="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Customers</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="campaign" aria-current="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-6-6 18-3-7-9-5z"/></svg>
+        <span>Campaign</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="results" aria-current="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        <span>Results</span>
+      </button>
+    </nav>
+
+    <!-- Toast Region -->
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       MarketMate AI — Core Application Logic (In-Memory State, No localStorage)
+       ========================================================================== */
+
+    // Paste your Gemini API key below to enable live Gemini 1.5 Flash responses.
+    // When left as "PASTE_KEY_HERE" or on network error, the app falls back cleanly.
+    const GEMINI_API_KEY = "PASTE_KEY_HERE";
+    const GEMINI_MODEL = "gemini-1.5-flash";
+
+    /* --------------------------------------------------------------------------
+       4 JSON-Only Gemini Prompt Templates
+       -------------------------------------------------------------------------- */
+    const PROMPT_UNDERSTAND_BUSINESS = `You are MarketMate AI, a marketing manager for small local businesses.
+Extract structured business profile details from this owner's sentence:
+"{SENTENCE}"
+Return ONLY valid JSON with no markdown fences using this schema:
+{
+  "businessName": "string",
+  "businessType": "string",
+  "location": "string",
+  "tone": "string",
+  "language": "string",
+  "products": [{ "name": "string", "price": number }]
+}`;
+
+    const PROMPT_CUSTOMER_SEGMENTS = `You are MarketMate AI, a marketing manager for {BUSINESS_NAME} ({BUSINESS_TYPE} in {LOCATION}).
+Products: {PRODUCTS}
+Create 4 distinct local customer segments whose shares total 100.
+Return ONLY valid JSON with no markdown fences:
+{
+  "segments": [
+    {
+      "id": "string",
+      "name": "string",
+      "share": number,
+      "offer": "string",
+      "shortOffer": "string",
+      "bestTime": "string"
+    }
+  ]
+}`;
+
+    const PROMPT_CAMPAIGN_CAPTION = `You are MarketMate AI, a marketing manager for {BUSINESS_NAME} in {LOCATION}.
+Write a campaign kit for customer group "{GROUP_NAME}" around the offer "{OFFER}" posted at "{BEST_TIME}".
+Write the caption and poster copy in {LANGUAGE_NAME}.
+Return ONLY valid JSON with no markdown fences:
+{
+  "posterHeadline": "string",
+  "posterSubline": "string",
+  "caption": "string",
+  "schedule": "string",
+  "shareNote": "string"
+}`;
+
+    const PROMPT_IMPROVEMENT_TIPS = `You are MarketMate AI, a marketing manager reviewing results for {BUSINESS_NAME}.
+Analytics data: {ANALYTICS}
+Give 3 actionable next-step improvement tips tied to customer groups and timing.
+Return ONLY valid JSON with no markdown fences:
+{
+  "tips": [
+    {
+      "id": "string",
+      "group": "string",
+      "impact": "string",
+      "title": "string",
+      "detail": "string"
+    }
+  ]
+}`;
+
+    /* --------------------------------------------------------------------------
+       Built-In Sample & Fallback Data (Sweet Crumb Bakery, Pune)
+       -------------------------------------------------------------------------- */
+    const SAMPLE_DATA = {
+      profile: {
+        businessName: "Sweet Crumb Bakery",
+        businessType: "Bakery & Café",
+        location: "Pune",
+        tone: "Warm & neighbourly",
+        language: "English · हिन्दी · मराठी"
+      },
+      products: [
+        { name: "Study Break Combo (coffee + veg puff)", price: 99 },
+        { name: "Butterscotch celebration cake (500g)", price: 549 },
+        { name: "Weekend family pastry box (6 pcs)", price: 399 },
+        { name: "Multigrain sourdough loaf", price: 140 }
+      ],
+      segments: [
+        {
+          id: "students",
+          name: "Students",
+          share: 38,
+          tone: "sky",
+          offer: "Study Break Combo: hot coffee + flaky puff at ₹99",
+          shortOffer: "Coffee + puff at ₹99",
+          bestTime: "5:00 – 8:00 pm"
+        },
+        {
+          id: "professionals",
+          name: "Working professionals",
+          share: 27,
+          tone: "sun",
+          offer: "Office lunch box pre-order with 10% off before 11 am",
+          shortOffer: "Lunch box pre-order 10% off",
+          bestTime: "12:00 – 2:00 pm"
+        },
+        {
+          id: "families",
+          name: "Families",
+          share: 21,
+          tone: "pink",
+          offer: "Weekend family box: 6 assorted pastries at ₹399",
+          shortOffer: "Weekend box (6 pastries) ₹399",
+          bestTime: "Saturday 10 am – 1 pm"
+        },
+        {
+          id: "birthday",
+          name: "Birthday cake buyers",
+          share: 14,
+          tone: "orchid",
+          offer: "Birthday cake pre-order 3 days ahead for 15% off",
+          shortOffer: "3-day advance pre-order 15% off",
+          bestTime: "4:00 – 7:00 pm"
+        }
+      ],
+      campaigns: {
+        students: {
+          en: {
+            posterHeadline: "Study Break Combo ₹99",
+            posterSubline: "Hot filter coffee + oven-fresh puff, 5 to 8 pm.",
+            caption: "Long lectures or late project prep near FC Road? Drop by Sweet Crumb Bakery between 5 and 8 pm for our Study Break Combo — hot coffee + flaky puff at ₹99. Bring a friend and recharge warm.",
+            schedule: "Today · 5:00 – 8:00 pm",
+            shareNote: "Post to Instagram Stories & WhatsApp Status at 4:45 pm with a Pune college-area location tag."
+          },
+          hi: {
+            posterHeadline: "स्टडी ब्रेक कॉम्बो ₹99",
+            posterSubline: "शाम 5 से 8 बजे: गरम कॉफ़ी + ताज़ा पफ़।",
+            caption: "कॉलेज या पढ़ाई के बीच छोटा ब्रेक चाहिए? आज शाम 5 से 8 बजे Sweet Crumb Bakery, पुणे आइए और ₹99 में स्टडी ब्रेक कॉम्बो (गरम कॉफ़ी + कुरकुरा पफ़) का मज़ा लीजिए। दोस्तों के साथ ज़रूर आएँ!",
+            schedule: "आज · शाम 5:00 – 8:00 बजे",
+            shareNote: "शाम 4:45 बजे Instagram Story और WhatsApp Status पर पुणे लोकेशन टैग के साथ डालें।"
+          },
+          mr: {
+            posterHeadline: "स्टडी ब्रेक कॉम्बो ₹99",
+            posterSubline: "संध्याकाळी ५ ते ८: गरम कॉफी + ताजा पफ.",
+            caption: "अभ्यासाचा किंवा कॉलेजचा थकवा घालवायचा आहे? आज संध्याकाळी ५ ते ८ दरम्यान पुण्यातील Sweet Crumb Bakery मध्ये या आणि फक्त ₹९९ मध्ये गरम कॉफी + कुरकुरीत पफचा स्टडी ब्रेक कॉम्बो घ्या!",
+            schedule: "आज · संध्याकाळी ५:०० – ८:००",
+            shareNote: "संध्याकाळी ४:४५ वाजता Instagram Story आणि WhatsApp Status वर पुण्याच्या लोकेशनसह शेअर करा."
+          }
+        },
+        professionals: {
+          en: {
+            posterHeadline: "Office Lunch Box 10% Off",
+            posterSubline: "Pre-order by 11 am for warm desk delivery.",
+            caption: "Skip the midday scramble. Pre-order your Sweet Crumb Bakery savoury lunch box before 11 am and get 10% off. Fresh focaccia sandwiches, puffs, and cookies packed neat for Pune offices.",
+            schedule: "Weekdays · 12:00 – 2:00 pm",
+            shareNote: "Share on WhatsApp Status at 10:15 am so office teams can order before their 11 am stand-up."
+          },
+          hi: {
+            posterHeadline: "ऑफ़िस लंच बॉक्स 10% छूट",
+            posterSubline: "सुबह 11 बजे से पहले प्री-ऑर्डर करें।",
+            caption: "दोपहर के काम के बीच लंच की चिंता छोड़ें। सुबह 11 बजे से पहले Sweet Crumb Bakery का फ्रेश लंच बॉक्स प्री-ऑर्डर करें और पाएं 10% की छूट। पुणे के सभी ऑफ़िस के लिए झटपट पैकिंग!",
+            schedule: "सोमवार–शुक्रवार · 12:00 – 2:00 बजे",
+            shareNote: "सुबह 10:15 बजे WhatsApp Status पर पोस्ट करें ताकि टीम लंच से पहले ऑर्डर कर सके।"
+          },
+          mr: {
+            posterHeadline: "ऑफिस लंच बॉक्स १०% सूट",
+            posterSubline: "सकाळी ११ पूर्वी प्री-ऑर्डर करा.",
+            caption: "कामाच्या गडबडीत दुपारच्या जेवणाची काळजी नको. सकाळी ११ पूर्वी Sweet Crumb Bakery मधून लंच बॉक्स प्री-ऑर्डर करा आणि १०% सूट मिळवा. ताजे सँडविच आणि बेकरी स्नॅक्स थेट ऑफिससाठी!",
+            schedule: "आठवड्याचे दिवस · १२:०० – २:००",
+            shareNote: "सकाळी १०:१५ वाजता WhatsApp Status आणि Instagram वर शेअर करा."
+          }
+        },
+        families: {
+          en: {
+            posterHeadline: "Weekend Family Box ₹399",
+            posterSubline: "6 hand-crafted pastries for Saturday table time.",
+            caption: "Make Saturday tea-time special at home. Pick up our Weekend Family Box — 6 freshly frosted pastries for ₹399 at Sweet Crumb Bakery, Pune. Enough favourites for kids and grandparents alike.",
+            schedule: "Saturday · 10:00 am – 1:00 pm",
+            shareNote: "Post on Friday at 7:00 pm and Saturday at 9:30 am on WhatsApp Status for neighbourhood families."
+          },
+          hi: {
+            posterHeadline: "वीकेंड फ़ैमिली बॉक्स ₹399",
+            posterSubline: "शनिवार के लिए 6 ताज़ा पेस्ट्री सिर्फ़ ₹399 में।",
+            caption: "इस शनिवार परिवार के साथ चाय का स्वाद बढ़ाएँ। Sweet Crumb Bakery, पुणे से ₹399 में 6 ताज़ा पेस्ट्री का वीकेंड फ़ैमिली बॉक्स घर ले जाएँ। बच्चों से लेकर बड़ों तक सबकी पसंद!",
+            schedule: "शनिवार · सुबह 10:00 – दोपहर 1:00",
+            shareNote: "शुक्रवार शाम और शनिवार सुबह 9:30 बजे WhatsApp Status पर फ़ैमिली ब्रॉडकास्ट में भेजें।"
+          },
+          mr: {
+            posterHeadline: "वीकेंड फॅमिली बॉक्स ₹399",
+            posterSubline: "शनिवारसाठी ६ ताज्या पेस्ट्रीज फक्त ₹३९९ मध्ये.",
+            caption: "या शनिवारी घरच्यांसोबत चहाची वेळ खास बनवा. पुण्यातील Sweet Crumb Bakery मधून ₹३९९ मध्ये ६ पेस्ट्रीजचा वीकेंड फॅमिली बॉक्स घ्या — लहानांपासून मोठ्यांपर्यंत सगळ्यांच्या आवडीचा!",
+            schedule: "शनिवार · सकाळी १०:०० – दुपारी १:००",
+            shareNote: "शनिवारी सकाळी ९:३० वाजता Instagram आणि WhatsApp Status वर पोस्ट करा."
+          }
+        },
+        birthday: {
+          en: {
+            posterHeadline: "Birthday Cakes 15% Off",
+            posterSubline: "Book 3 days ahead for custom Pune flavours.",
+            caption: "Planning a birthday this week? Pre-order a custom butterscotch, truffle, or fruit cake 3 days ahead at Sweet Crumb Bakery and enjoy 15% off. Hand-piped names and same-day Pune pickup.",
+            schedule: "Daily · 4:00 – 7:00 pm",
+            shareNote: "Pin to Instagram Highlights and share on WhatsApp Status with a direct call-to-book line."
+          },
+          hi: {
+            posterHeadline: "बर्थडे केक पर 15% छूट",
+            posterSubline: "3 दिन पहले बुकिंग पर कस्टम डिज़ाइन और नाम।",
+            caption: "क्या इस हफ़्ते घर में किसी का जन्मदिन है? Sweet Crumb Bakery, पुणे में 3 दिन पहले अपना कस्टम बर्थडे केक बुक करें और 15% की छूट पाएं। ताज़ा स्वाद और समय पर डिलीवरी!",
+            schedule: "प्रतिदिन · शाम 4:00 – 7:00 बजे",
+            shareNote: "WhatsApp Status पर बुकिंग नंबर के साथ पोस्ट करें और Instagram Highlight में सेव रखें।"
+          },
+          mr: {
+            posterHeadline: "वाढदिवसाच्या केकवर १५% सूट",
+            posterSubline: "३ दिवस आधी बुकिंग करा आणि कस्टम केक मिळवा.",
+            caption: "या आठवड्यात घरी कोणाचा वाढदिवस आहे का? Sweet Crumb Bakery, पुणे येथे ३ दिवस आधी केक प्री-ऑर्डर करा आणि १५% सूट मिळवा. ताजी चव आणि तुमच्या आवडीची डिझाइन!",
+            schedule: "दररोज · संध्याकाळी ४:०० – ७:००",
+            shareNote: "WhatsApp Status वर बुकिंग लिंकसह पोस्ट करा आणि Instagram वर पिन करा."
+          }
+        }
+      },
+      analytics: {
+        byGroup: [
+          { id: "students", label: "Students", reach: 4200, clicks: 620 },
+          { id: "professionals", label: "Professionals", reach: 2900, clicks: 310 },
+          { id: "families", label: "Families", reach: 2300, clicks: 260 },
+          { id: "birthday", label: "Birthday", reach: 1500, clicks: 240 }
+        ],
+        byTimeOfDay: [
+          { slot: "8 am", clicks: 48 },
+          { slot: "11 am", clicks: 112 },
+          { slot: "2 pm", clicks: 94 },
+          { slot: "5 pm", clicks: 295 },
+          { slot: "7 pm", clicks: 420 },
+          { slot: "9 pm", clicks: 218 },
+          { slot: "11 pm", clicks: 64 }
+        ]
+      },
+      tips: [
+        {
+          id: "tip-evening",
+          group: "Students",
+          impact: "+7 Health Score",
+          title: "Students click 3x more after 5 pm, move their posts to the evening.",
+          detail: "Shifting your Study Break Combo from noon to 5–8 pm captures peak college footfall."
+        },
+        {
+          id: "tip-prebook",
+          group: "Birthday cake buyers",
+          impact: "+7 Health Score",
+          title: "Add a WhatsApp pre-order reminder to Birthday cake captions.",
+          detail: "Birthday buyers convert highest when reminded 3 days ahead with a 15% advance perk."
+        },
+        {
+          id: "tip-marathi",
+          group: "Families",
+          impact: "+7 Health Score",
+          title: "Run Saturday family box posts in मराठी + English.",
+          detail: "Bilingual WhatsApp Status updates lift weekend family click-throughs in Pune."
+        }
+      ]
+    };
+
+    /* --------------------------------------------------------------------------
+       Application State (Strict In-Memory Only)
+       -------------------------------------------------------------------------- */
+    const state = {
+      activeView: "today",
+      healthScore: 62,
+      launchedCount: 0,
+      loopStages: {
+        customers: true,
+        offer: true,
+        campaign: false,
+        results: false,
+        improve: false
+      },
+      profile: { ...SAMPLE_DATA.profile },
+      products: SAMPLE_DATA.products.map(p => ({ ...p })),
+      segments: SAMPLE_DATA.segments.map(s => ({ ...s })),
+      selectedGroupId: "students",
+      campaignLanguage: "en",
+      generatedKits: JSON.parse(JSON.stringify(SAMPLE_DATA.campaigns)),
+      chartMode: "group",
+      tips: SAMPLE_DATA.tips.map(t => ({ ...t, applied: false })),
+      typingTimerId: null
+    };
+
+    /* --------------------------------------------------------------------------
+       Gemini AI Layer (askGemini with Silent Fallback)
+       -------------------------------------------------------------------------- */
+    async function askGemini(prompt) {
+      if (!GEMINI_API_KEY || GEMINI_API_KEY === "PASTE_KEY_HERE") {
+        await delay(320);
+        return null;
+      }
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.4,
+              responseMimeType: "application/json"
+            }
+          })
+        });
+
+        if (!response.ok) return null;
+        const payload = await response.json();
+        const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) return null;
+
+        const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        return JSON.parse(cleaned);
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    /* --------------------------------------------------------------------------
+       Toast Notifications (Zero alert/confirm/prompt)
+       -------------------------------------------------------------------------- */
+    function showToast(message) {
+      const region = document.getElementById("toastRegion");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = message;
+      region.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "opacity 0.22s ease, transform 0.22s ease";
+        setTimeout(() => toast.remove(), 240);
+      }, 3200);
+    }
+
+    /* --------------------------------------------------------------------------
+       Navigation & Section Accent Coordination
+       -------------------------------------------------------------------------- */
+    const VIEW_ACCENTS = {
+      today: { accent: "var(--accent-orchid)", ink: "var(--accent-orchid-ink)", soft: "var(--accent-orchid-soft)" },
+      business: { accent: "var(--accent-orchid)", ink: "var(--accent-orchid-ink)", soft: "var(--accent-orchid-soft)" },
+      customers: { accent: "var(--accent-sky)", ink: "var(--accent-sky-ink)", soft: "var(--accent-sky-soft)" },
+      campaign: { accent: "var(--accent-pink)", ink: "var(--accent-pink-ink)", soft: "var(--accent-pink-soft)" },
+      results: { accent: "var(--accent-teal)", ink: "var(--accent-teal-ink)", soft: "var(--accent-teal-soft)" },
+      pitch: { accent: "var(--accent-orchid)", ink: "var(--accent-orchid-ink)", soft: "var(--accent-orchid-soft)" }
+    };
+
+    function navigateTo(viewId) {
+      if (!VIEW_ACCENTS[viewId]) return;
+      state.activeView = viewId;
+
+      // Update active CSS accent tokens
+      const rootStyle = document.documentElement.style;
+      const palette = VIEW_ACCENTS[viewId];
+      rootStyle.setProperty("--view-accent", palette.accent);
+      rootStyle.setProperty("--view-accent-ink", palette.ink);
+      rootStyle.setProperty("--view-accent-soft", palette.soft);
+
+      // Show matching view panel
+      document.querySelectorAll(".view-panel").forEach(panel => {
+        panel.classList.toggle("is-active", panel.id === `view-${viewId}`);
+      });
+
+      // Update aria-current across bottom nav, rail, and header pitch button
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        if (btn.id === "headerBusinessChip") return;
+        const isCurrent = btn.getAttribute("data-nav") === viewId;
+        btn.setAttribute("aria-current", isCurrent ? "page" : "false");
+      });
+
+      if (viewId === "today") {
+        renderHealthRing();
+        renderGrowthLoop();
+      } else if (viewId === "campaign") {
+        renderCampaignView({ animateTyping: true });
+      } else if (viewId === "results") {
+        renderResultsChart();
+        renderTips();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* --------------------------------------------------------------------------
+       Screen A: Today Rendering
+       -------------------------------------------------------------------------- */
+    function renderHealthRing() {
+      const score = Math.max(0, Math.min(100, state.healthScore));
+      const circle = document.getElementById("healthRingCircle");
+      const scoreEl = document.getElementById("healthScoreValue");
+      const pillEl = document.getElementById("healthStatusPill");
+      const captionEl = document.getElementById("healthCaption");
+
+      const radius = 70;
+      const circumference = 2 * Math.PI * radius;
+      const offset = circumference * (1 - score / 100);
+
+      circle.style.strokeDasharray = `${circumference.toFixed(1)}`;
+      requestAnimationFrame(() => {
+        circle.style.strokeDashoffset = `${offset.toFixed(1)}`;
+      });
+
+      scoreEl.textContent = String(score);
+
+      if (score >= 80) {
+        circle.style.stroke = "var(--accent-teal)";
+        pillEl.textContent = "Thriving loop";
+        captionEl.textContent = "Your timing and local offers are tuned for strong weekly clicks.";
+      } else if (score >= 70) {
+        circle.style.stroke = "var(--accent-sky)";
+        pillEl.textContent = "Growing faster";
+        captionEl.textContent = "Nice lift! Apply the remaining tips in Results to pass 80.";
+      } else {
+        circle.style.stroke = "var(--accent-orchid)";
+        pillEl.textContent = "Steady momentum";
+        captionEl.textContent = "Apply improvement tips in Results to lift your score.";
+      }
+    }
+
+    function renderGrowthLoop() {
+      const strip = document.getElementById("growthLoopStrip");
+      const buttons = strip.querySelectorAll(".loop-stage");
+      let litCount = 0;
+
+      buttons.forEach(btn => {
+        const stage = btn.getAttribute("data-stage");
+        const lit = Boolean(state.loopStages[stage]);
+        btn.classList.toggle("is-lit", lit);
+        const check = btn.querySelector(".loop-check");
+        if (check) check.textContent = lit ? "✓" : "•";
+        if (lit) litCount += 1;
+      });
+
+      document.getElementById("loopProgressText").textContent = `${litCount} of 5 stages active today`;
+      document.getElementById("todayLaunchedCount").textContent =
+        state.launchedCount === 1 ? "1 campaign live" : `${state.launchedCount} campaigns live`;
+    }
+
+    function updateBusinessHeaderAndHero() {
+      const name = state.profile.businessName;
+      const city = state.profile.location;
+      document.getElementById("headerBusinessLabel").textContent = `${name} · ${city}`;
+      document.getElementById("today-heading").textContent = `Today at ${name.split(" ")[0] === "Sweet" ? "Sweet Crumb" : name}`;
+      document.getElementById("posterBrandBadge").textContent = `${name} · ${city}`;
+
+      const topSeg = state.segments[0];
+      if (topSeg) {
+        document.getElementById("todayTopGroup").textContent = `${topSeg.name} · ${topSeg.share}%`;
+        document.getElementById("todayActionTitle").textContent =
+          `Post a ${topSeg.shortOffer} for ${topSeg.name.toLowerCase()} (${topSeg.bestTime})`;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       Screen B: Business Profile & Products
+       -------------------------------------------------------------------------- */
+    function renderBusinessTags(animateSequential = false) {
+      const container = document.getElementById("businessTagsContainer");
+      container.innerHTML = "";
+      const entries = [
+        ["Type", state.profile.businessType],
+        ["Location", state.profile.location],
+        ["Tone", state.profile.tone],
+        ["Language", state.profile.language]
+      ];
+
+      entries.forEach(([key, val], idx) => {
+        const tag = document.createElement("span");
+        tag.className = "profile-tag";
+        if (animateSequential) {
+          tag.style.animationDelay = `${idx * 130}ms`;
+        } else {
+          tag.style.animation = "none";
+          tag.style.opacity = "1";
+          tag.style.transform = "none";
+        }
+        tag.innerHTML = `<span class="profile-tag-key">${escapeHtml(key)}:</span> ${escapeHtml(val)}`;
+        container.appendChild(tag);
+      });
+    }
+
+    function renderProductList() {
+      const list = document.getElementById("productList");
+      list.innerHTML = "";
+      state.products.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "product-row";
+        li.innerHTML = `
+          <span class="product-name">${escapeHtml(item.name)}</span>
+          <span class="product-price">₹${Number(item.price).toLocaleString("en-IN")}</span>
+        `;
+        list.appendChild(li);
+      });
+      document.getElementById("productCountLabel").textContent =
+        `${state.products.length} ${state.products.length === 1 ? "item" : "items"}`;
+    }
+
+    function localExtractBusiness(sentence) {
+      const lower = sentence.toLowerCase();
+      // Check if it matches the default demo bakery closely
+      if (lower.includes("bakery") && lower.includes("pune")) {
+        return {
+          businessName: "Sweet Crumb Bakery",
+          businessType: "Bakery & Café",
+          location: "Pune",
+          tone: "Warm & neighbourly",
+          language: "English · हिन्दी · मराठी",
+          products: SAMPLE_DATA.products.map(p => ({ ...p }))
+        };
+      }
+
+      // Smart extraction for custom user sentences
+      let type = "Local Business";
+      let name = "Your Neighbourhood Shop";
+      if (lower.includes("café") || lower.includes("cafe") || lower.includes("coffee")) {
+        type = "Neighbourhood Café";
+        name = "Brew & Bite Café";
+      } else if (lower.includes("bakery") || lower.includes("cake") || lower.includes("bread")) {
+        type = "Bakery & Café";
+        name = "Sweet Crumb Bakery";
+      } else if (lower.includes("salon") || lower.includes("hair") || lower.includes("spa")) {
+        type = "Beauty & Salon";
+        name = "Glow Studio Salon";
+      } else if (lower.includes("tutor") || lower.includes("class") || lower.includes("coaching")) {
+        type = "Tutoring & Classes";
+        name = "BrightPath Academy";
+      }
+
+      const cityMatch = sentence.match(/\bin\s+([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)?)/);
+      const location = cityMatch ? cityMatch[1] : "Pune";
+
+      const sellMatch = sentence.match(/(?:sell|offer|make|teach)\s+([^.]+)/i);
+      let products = state.products;
+      if (sellMatch) {
+        const items = sellMatch[1]
+          .split(/,|\band\b/i)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .slice(0, 4);
+        if (items.length > 0) {
+          products = items.map((item, idx) => ({
+            name: item.charAt(0).toUpperCase() + item.slice(1),
+            price: [120, 240, 399, 160][idx % 4]
+          }));
+        }
+      }
+
+      return {
+        businessName: name,
+        businessType: type,
+        location,
+        tone: "Friendly & local",
+        language: location.toLowerCase() === "pune" ? "English · हिन्दी · मराठी" : "English · हिन्दी",
+        products
+      };
+    }
+
+    async function handleUnderstandBusiness() {
+      const sentenceEl = document.getElementById("businessSentence");
+      const sentence = sentenceEl.value.trim();
+      if (!sentence) {
+        showToast("Write one short sentence about your business first.");
+        sentenceEl.focus();
+        return;
+      }
+
+      const btn = document.getElementById("understandBusinessBtn");
+      const shimmer = document.getElementById("businessShimmer");
+      btn.disabled = true;
+      shimmer.classList.add("is-visible");
+
+      const prompt = PROMPT_UNDERSTAND_BUSINESS.replace("{SENTENCE}", sentence);
+      const aiResult = await askGemini(prompt);
+      const extracted = (aiResult && aiResult.businessType && aiResult.location)
+        ? aiResult
+        : localExtractBusiness(sentence);
+
+      state.profile = {
+        businessName: extracted.businessName || state.profile.businessName,
+        businessType: extracted.businessType || "Local Business",
+        location: extracted.location || "Pune",
+        tone: extracted.tone || "Warm & neighbourly",
+        language: extracted.language || "English · हिन्दी"
+      };
+
+      if (Array.isArray(extracted.products) && extracted.products.length > 0) {
+        state.products = extracted.products.map(p => ({
+          name: String(p.name),
+          price: Number(p.price) || 149
+        }));
+      }
+
+      state.loopStages.offer = true;
+      shimmer.classList.remove("is-visible");
+      btn.disabled = false;
+
+      renderBusinessTags(true);
+      renderProductList();
+      updateBusinessHeaderAndHero();
+      renderGrowthLoop();
+      showToast(`Updated profile for ${state.profile.businessName}, ${state.profile.location}.`);
+    }
+
+    function handleAddProduct(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById("newProductName");
+      const priceInput = document.getElementById("newProductPrice");
+      const errorEl = document.getElementById("productFormError");
+
+      const name = nameInput.value.trim();
+      const price = Number(priceInput.value);
+
+      if (!name) {
+        errorEl.textContent = "Enter a product or service name.";
+        nameInput.focus();
+        return;
+      }
+      if (!price || price <= 0 || Number.isNaN(price)) {
+        errorEl.textContent = "Enter a valid price in ₹.";
+        priceInput.focus();
+        return;
+      }
+
+      errorEl.textContent = "";
+      state.products.push({ name, price: Math.round(price) });
+      state.loopStages.offer = true;
+      nameInput.value = "";
+      priceInput.value = "";
+
+      renderProductList();
+      renderGrowthLoop();
+      showToast(`Added "${name}" (₹${Math.round(price)}) to your menu.`);
+    }
+
+    /* --------------------------------------------------------------------------
+       Screen C: Customers (Bento Grid)
+       -------------------------------------------------------------------------- */
+    function renderCustomersBento() {
+      const grid = document.getElementById("customersBentoGrid");
+      grid.innerHTML = "";
+
+      state.segments.forEach((seg, index) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "bento-tile";
+        tile.setAttribute("data-rank", String(index));
+        tile.setAttribute("data-tone", seg.tone || ["sky", "sun", "pink", "orchid"][index % 4]);
+        tile.setAttribute("aria-label", `${seg.name}, ${seg.share}% share. ${seg.offer}. Plan campaign.`);
+
+        tile.innerHTML = `
+          <div class="bento-top">
+            <span class="bento-share">${seg.share}%</span>
+            <span class="bento-time-pill">${escapeHtml(seg.bestTime)}</span>
+          </div>
+          <div>
+            <h2 class="bento-name">${escapeHtml(seg.name)}</h2>
+            <p class="bento-offer">${escapeHtml(seg.offer)}</p>
+          </div>
+          <span class="bento-cta">
+            Plan this campaign
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+          </span>
+        `;
+
+        tile.addEventListener("click", () => {
+          state.selectedGroupId = seg.id;
+          state.loopStages.customers = true;
+          navigateTo("campaign");
+        });
+
+        grid.appendChild(tile);
+      });
+    }
+
+    async function handleRefreshSegments() {
+      const shimmer = document.getElementById("segmentsShimmer");
+      const btn = document.getElementById("refreshSegmentsBtn");
+      shimmer.classList.add("is-visible");
+      btn.disabled = true;
+
+      const productSummary = state.products.map(p => `${p.name} (₹${p.price})`).join(", ");
+      const prompt = PROMPT_CUSTOMER_SEGMENTS
+        .replace("{BUSINESS_NAME}", state.profile.businessName)
+        .replace("{BUSINESS_TYPE}", state.profile.businessType)
+        .replace("{LOCATION}", state.profile.location)
+        .replace("{PRODUCTS}", productSummary);
+
+      const aiRes = await askGemini(prompt);
+      if (aiRes && Array.isArray(aiRes.segments) && aiRes.segments.length >= 4) {
+        const tones = ["sky", "sun", "pink", "orchid"];
+        state.segments = aiRes.segments.slice(0, 4).map((s, idx) => ({
+          id: s.id || `seg-${idx}`,
+          name: s.name,
+          share: Number(s.share) || 25,
+          tone: tones[idx],
+          offer: s.offer,
+          shortOffer: s.shortOffer || s.offer,
+          bestTime: s.bestTime || "5:00 – 8:00 pm"
+        }));
+      }
+
+      shimmer.classList.remove("is-visible");
+      btn.disabled = false;
+      renderCustomersBento();
+      renderCampaignGroupPills();
+      updateBusinessHeaderAndHero();
+      showToast("Customer groups refreshed for your current menu.");
+    }
+
+    /* --------------------------------------------------------------------------
+       Screen D: Campaign Planner
+       -------------------------------------------------------------------------- */
+    function renderCampaignGroupPills() {
+      const container = document.getElementById("campaignGroupPills");
+      container.innerHTML = "";
+
+      state.segments.forEach(seg => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "selector-pill";
+        btn.textContent = `${seg.name} (${seg.share}%)`;
+        btn.setAttribute("aria-pressed", seg.id === state.selectedGroupId ? "true" : "false");
+        btn.addEventListener("click", () => {
+          state.selectedGroupId = seg.id;
+          renderCampaignView({ animateTyping: true });
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function getKitForSelection() {
+      const seg = state.segments.find(s => s.id === state.selectedGroupId) || state.segments[0];
+      const lang = state.campaignLanguage;
+      const groupKits = state.generatedKits[seg.id] || SAMPLE_DATA.campaigns.students;
+      const kit = groupKits[lang] || groupKits.en;
+      return { seg, kit };
+    }
+
+    function typeCaption(text) {
+      const el = document.getElementById("campaignCaptionText");
+      if (state.typingTimerId) {
+        clearInterval(state.typingTimerId);
+        state.typingTimerId = null;
+      }
+
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReduced) {
+        el.textContent = text;
+        return;
+      }
+
+      el.textContent = "";
+      let idx = 0;
+      const caret = document.createElement("span");
+      caret.className = "typing-caret";
+      caret.setAttribute("aria-hidden", "true");
+
+      state.typingTimerId = setInterval(() => {
+        idx += 3;
+        if (idx >= text.length) {
+          clearInterval(state.typingTimerId);
+          state.typingTimerId = null;
+          el.textContent = text;
+          return;
+        }
+        el.textContent = text.slice(0, idx);
+        el.appendChild(caret);
+      }, 18);
+    }
+
+    function renderCampaignView({ animateTyping = false } = {}) {
+      renderCampaignGroupPills();
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === state.campaignLanguage ? "true" : "false");
+      });
+
+      const { seg, kit } = getKitForSelection();
+
+      const posterCard = document.getElementById("campaignPosterCard");
+      posterCard.setAttribute("data-tone", seg.tone || "sky");
+      document.getElementById("posterBrandBadge").textContent = `${state.profile.businessName} · ${state.profile.location}`;
+      document.getElementById("posterHeadline").textContent = kit.posterHeadline;
+      document.getElementById("posterSubline").textContent = kit.posterSubline;
+      document.getElementById("posterGroupLabel").textContent = `For ${seg.name}`;
+      document.getElementById("posterTimeBadge").textContent = `Best time: ${seg.bestTime}`;
+
+      document.getElementById("campaignScheduleText").textContent = kit.schedule;
+      document.getElementById("campaignOfferText").textContent = seg.shortOffer;
+      document.getElementById("campaignShareNote").textContent = kit.shareNote;
+
+      if (animateTyping) {
+        typeCaption(kit.caption);
+      } else {
+        document.getElementById("campaignCaptionText").textContent = kit.caption;
+      }
+    }
+
+    async function handleLanguageOrRegenerate(newLang = null) {
+      if (newLang) state.campaignLanguage = newLang;
+      const shimmer = document.getElementById("campaignShimmer");
+      shimmer.classList.add("is-visible");
+
+      const { seg } = getKitForSelection();
+      const langNames = { en: "English", hi: "Hindi", mr: "Marathi" };
+      const prompt = PROMPT_CAMPAIGN_CAPTION
+        .replace("{BUSINESS_NAME}", state.profile.businessName)
+        .replace("{LOCATION}", state.profile.location)
+        .replace("{GROUP_NAME}", seg.name)
+        .replace("{OFFER}", seg.offer)
+        .replace("{BEST_TIME}", seg.bestTime)
+        .replace("{LANGUAGE_NAME}", langNames[state.campaignLanguage]);
+
+      const aiRes = await askGemini(prompt);
+      if (aiRes && aiRes.caption && aiRes.posterHeadline) {
+        if (!state.generatedKits[seg.id]) state.generatedKits[seg.id] = {};
+        state.generatedKits[seg.id][state.campaignLanguage] = {
+          posterHeadline: aiRes.posterHeadline,
+          posterSubline: aiRes.posterSubline || seg.shortOffer,
+          caption: aiRes.caption,
+          schedule: aiRes.schedule || seg.bestTime,
+          shareNote: aiRes.shareNote || "Share on Instagram Stories and WhatsApp Status."
+        };
+      }
+
+      shimmer.classList.remove("is-visible");
+      renderCampaignView({ animateTyping: true });
+    }
+
+    function handleLaunchCampaign() {
+      const { seg } = getKitForSelection();
+      state.launchedCount += 1;
+      state.loopStages.customers = true;
+      state.loopStages.offer = true;
+      state.loopStages.campaign = true;
+      state.loopStages.results = true;
+      renderGrowthLoop();
+
+      showToast(`Campaign launched for ${seg.name}! Results are now tracking in your Growth loop.`);
+    }
+
+    function handleCopyCaption() {
+      const { kit } = getKitForSelection();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(kit.caption).then(
+          () => showToast("Caption copied to clipboard."),
+          () => showToast("Caption ready to copy from the preview box.")
+        );
+      } else {
+        showToast("Caption ready to copy from the preview box.");
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       Screen E: Results (Hand-Built SVG Charts & Improvement Tips)
+       -------------------------------------------------------------------------- */
+    function renderResultsChart() {
+      const container = document.getElementById("chartSvgContainer");
+      const heading = document.getElementById("chartHeading");
+      const subheading = document.getElementById("chartSubheading");
+      const legend = document.getElementById("chartLegend");
+
+      document.getElementById("chartModeGroupBtn").setAttribute("aria-pressed", state.chartMode === "group" ? "true" : "false");
+      document.getElementById("chartModeTimeBtn").setAttribute("aria-pressed", state.chartMode === "time" ? "true" : "false");
+
+      if (state.chartMode === "group") {
+        heading.textContent = "Reach & clicks by group";
+        subheading.textContent = "Last 14 days across Instagram & WhatsApp";
+        legend.innerHTML = `
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-sky);"></span>Reach</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-teal);"></span>Clicks</span>
+        `;
+        container.innerHTML = buildGroupSvgChart(SAMPLE_DATA.analytics.byGroup);
+      } else {
+        heading.textContent = "Clicks by time of day";
+        subheading.textContent = "Clear evening peak between 5:00 and 8:00 pm";
+        legend.innerHTML = `
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-teal);"></span>Clicks per hour</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-sun);"></span>Evening peak window</span>
+        `;
+        container.innerHTML = buildTimeOfDaySvgChart(SAMPLE_DATA.analytics.byTimeOfDay);
+      }
+    }
+
+    function buildGroupSvgChart(rows) {
+      const width = 620;
+      const height = 276;
+      const padLeft = 44;
+      const padRight = 20;
+      const padTop = 28;
+      const padBottom = 48;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const maxReach = 4800;
+      const maxClicks = 800;
+      const groupSlot = plotW / rows.length;
+      const barW = 34;
+
+      const gridLines = [0, 1200, 2400, 3600, 4800].map(val => {
+        const y = padTop + plotH - (val / maxReach) * plotH;
+        return `
+          <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4" />
+          <text x="${padLeft - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="currentColor" opacity="0.62">${val === 0 ? "0" : (val / 1000).toFixed(1) + "k"}</text>
+        `;
+      }).join("");
+
+      const bars = rows.map((row, i) => {
+        const centerX = padLeft + groupSlot * i + groupSlot / 2;
+        const reachH = (row.reach / maxReach) * plotH;
+        const clicksH = (row.clicks / maxClicks) * (plotH * 0.72);
+
+        const reachX = centerX - barW - 4;
+        const reachY = padTop + plotH - reachH;
+        const clicksX = centerX + 4;
+        const clicksY = padTop + plotH - clicksH;
+
+        return `
+          <g>
+            <rect x="${reachX.toFixed(1)}" y="${reachY.toFixed(1)}" width="${barW}" height="${reachH.toFixed(1)}" rx="8" fill="var(--accent-sky)" opacity="0.88" />
+            <text x="${(reachX + barW / 2).toFixed(1)}" y="${(reachY - 7).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${row.reach}</text>
+
+            <rect x="${clicksX.toFixed(1)}" y="${clicksY.toFixed(1)}" width="${barW}" height="${clicksH.toFixed(1)}" rx="8" fill="var(--accent-teal)" />
+            <text x="${(clicksX + barW / 2).toFixed(1)}" y="${(clicksY - 7).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-teal-ink)">${row.clicks}</text>
+
+            <text x="${centerX.toFixed(1)}" y="${height - 16}" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">${escapeHtml(row.label)}</text>
+          </g>
+        `;
+      }).join("");
+
+      return `
+        <svg class="svg-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Bar chart showing reach and clicks per customer group: Students 4200 reach and 620 clicks, Professionals 2900 reach and 310 clicks, Families 2300 reach and 260 clicks, Birthday 1500 reach and 240 clicks.">
+          ${gridLines}
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function buildTimeOfDaySvgChart(slots) {
+      const width = 620;
+      const height = 276;
+      const padLeft = 42;
+      const padRight = 24;
+      const padTop = 34;
+      const padBottom = 46;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const maxVal = 480;
+
+      const points = slots.map((item, idx) => {
+        const x = padLeft + (idx / (slots.length - 1)) * plotW;
+        const y = padTop + plotH - (item.clicks / maxVal) * plotH;
+        return { ...item, x, y };
+      });
+
+      const linePath = points.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+
+      // Highlight 5 pm to 9 pm evening peak band (indices 3 to 5)
+      const peakStart = points[3].x - 16;
+      const peakEnd = points[5].x - 10;
+
+      const gridLines = [0, 150, 300, 450].map(val => {
+        const y = padTop + plotH - (val / maxVal) * plotH;
+        return `
+          <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4" />
+          <text x="${padLeft - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="currentColor" opacity="0.62">${val}</text>
+        `;
+      }).join("");
+
+      const dotsAndLabels = points.map((p, idx) => {
+        const isPeak = idx === 4;
+        return `
+          <g>
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isPeak ? 7 : 5}" fill="${isPeak ? "var(--accent-sun)" : "var(--accent-teal)"}" stroke="var(--bg-surface)" stroke-width="2.5" />
+            <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${p.clicks}</text>
+            <text x="${p.x.toFixed(1)}" y="${height - 16}" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor" opacity="0.85">${escapeHtml(p.slot)}</text>
+          </g>
+        `;
+      }).join("");
+
+      return `
+        <svg class="svg-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Line chart of clicks by time of day showing an evening peak of 420 clicks around 7 pm.">
+          <rect x="${peakStart.toFixed(1)}" y="${padTop}" width="${(peakEnd - peakStart).toFixed(1)}" height="${plotH}" rx="12" fill="var(--accent-sun-soft)" />
+          <text x="${((peakStart + peakEnd) / 2).toFixed(1)}" y="${padTop - 10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent-sun-ink)">Evening peak · 5–8 pm</text>
+          ${gridLines}
+          <path d="${areaPath}" fill="var(--accent-teal-soft)" />
+          <path d="${linePath}" fill="none" stroke="var(--accent-teal)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          ${dotsAndLabels}
+        </svg>
+      `;
+    }
+
+    function renderTips() {
+      const list = document.getElementById("tipsList");
+      list.innerHTML = "";
+
+      state.tips.forEach(tip => {
+        const card = document.createElement("article");
+        card.className = `tip-card${tip.applied ? " is-applied" : ""}`;
+        card.innerHTML = `
+          <div class="tip-top">
+            <span class="tip-group-badge">${escapeHtml(tip.group)}</span>
+            <span class="tip-impact">${escapeHtml(tip.impact)}</span>
+          </div>
+          <h3 class="tip-title">${escapeHtml(tip.title)}</h3>
+          <p class="tip-detail">${escapeHtml(tip.detail)}</p>
+          <div>
+            <button type="button" class="btn btn-accent is-teal" ${tip.applied ? "disabled" : ""}>
+              ${tip.applied ? "Applied ✓" : "Apply"}
+            </button>
+          </div>
+        `;
+
+        const btn = card.querySelector("button");
+        btn.addEventListener("click", () => applyTip(tip.id));
+        list.appendChild(card);
+      });
+    }
+
+    function applyTip(tipId) {
+      const tip = state.tips.find(t => t.id === tipId);
+      if (!tip || tip.applied) return;
+
+      tip.applied = true;
+      state.healthScore = Math.min(100, state.healthScore + 7);
+      state.loopStages.improve = true;
+
+      renderTips();
+      renderHealthRing();
+      renderGrowthLoop();
+      showToast(`Tip applied! Marketing Health Score rose to ${state.healthScore}.`);
+    }
+
+    async function handleRefreshTips() {
+      const shimmer = document.getElementById("tipsShimmer");
+      const btn = document.getElementById("refreshTipsBtn");
+      shimmer.classList.add("is-visible");
+      btn.disabled = true;
+
+      const analyticsText = SAMPLE_DATA.analytics.byGroup
+        .map(g => `${g.label}: ${g.reach} reach / ${g.clicks} clicks`)
+        .join("; ");
+
+      const prompt = PROMPT_IMPROVEMENT_TIPS
+        .replace("{BUSINESS_NAME}", state.profile.businessName)
+        .replace("{ANALYTICS}", analyticsText);
+
+      const aiRes = await askGemini(prompt);
+      if (aiRes && Array.isArray(aiRes.tips) && aiRes.tips.length >= 3) {
+        state.tips = aiRes.tips.slice(0, 3).map((t, idx) => ({
+          id: t.id || `ai-tip-${idx}`,
+          group: t.group || "All customers",
+          impact: t.impact || "+7 Health Score",
+          title: t.title,
+          detail: t.detail,
+          applied: false
+        }));
+      }
+
+      shimmer.classList.remove("is-visible");
+      btn.disabled = false;
+      renderTips();
+      showToast("Improvement tips refreshed from your latest analytics.");
+    }
+
+    /* --------------------------------------------------------------------------
+       Utility
+       -------------------------------------------------------------------------- */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* --------------------------------------------------------------------------
+       Boot & Event Wiring
+       -------------------------------------------------------------------------- */
+    function init() {
+      // Navigation listeners (bottom nav, side rail, header chip, pitch button, growth loop)
+      document.addEventListener("click", event => {
+        const navTrigger = event.target.closest("[data-nav]");
+        if (navTrigger) {
+          navigateTo(navTrigger.getAttribute("data-nav"));
+        }
+      });
+
+      document.getElementById("todayPlanBtn").addEventListener("click", () => {
+        state.selectedGroupId = state.segments[0]?.id || "students";
+        state.loopStages.offer = true;
+        navigateTo("campaign");
+      });
+
+      document.getElementById("understandBusinessBtn").addEventListener("click", handleUnderstandBusiness);
+      document.getElementById("addProductForm").addEventListener("submit", handleAddProduct);
+      document.getElementById("refreshSegmentsBtn").addEventListener("click", handleRefreshSegments);
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lang = btn.getAttribute("data-lang");
+          if (lang !== state.campaignLanguage) {
+            handleLanguageOrRegenerate(lang);
+          }
+        });
+      });
+
+      document.getElementById("launchCampaignBtn").addEventListener("click", handleLaunchCampaign);
+      document.getElementById("regenerateCampaignBtn").addEventListener("click", () => handleLanguageOrRegenerate(null));
+      document.getElementById("copyCaptionBtn").addEventListener("click", handleCopyCaption);
+
+      document.getElementById("chartModeGroupBtn").addEventListener("click", () => {
+        state.chartMode = "group";
+        renderResultsChart();
+      });
+      document.getElementById("chartModeTimeBtn").addEventListener("click", () => {
+        state.chartMode = "time";
+        renderResultsChart();
+      });
+      document.getElementById("refreshTipsBtn").addEventListener("click", handleRefreshTips);
+
+      // Initial render across views
+      updateBusinessHeaderAndHero();
+      renderHealthRing();
+      renderGrowthLoop();
+      renderBusinessTags(false);
+      renderProductList();
+      renderCustomersBento();
+      renderCampaignView({ animateTyping: false });
+      renderResultsChart();
+      renderTips();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
